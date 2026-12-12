@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premiere Collectible Ticket Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for authentic cinema display & futuristic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Cropper.js for rock-solid pan/zoom/crop modal before applying images -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark studio UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    /* Ensure cropper image never overflows its modal container */
+    .cropper-container-box img {
+      display: block;
+      max-width: 100%;
+    }
+    /* Subtle checkerboard background for preview stage */
+    .stage-grid {
+      background-color: #0c0c0e;
+      background-image: radial-gradient(#27272a 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">Premiere Ticket Studio</h1>
+          <p class="text-[11px] sm:text-xs text-zinc-400 mt-1">Only for customizing existing tickets as keepsakes • Do not misuse for forgery or entry</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="btnResetSamples" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">
+          Reset Demo
+        </button>
+        <button id="btnDownloadTop" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download PNG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Split Layout -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+    <!-- LEFT COLUMN: Controls & Customization Form (7 cols on desktop) -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- Section 1: 3 Image Uploads with Crop & Clipboard Paste Triggers -->
+      <section class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">1</span>
+              Artwork & Media Uploads
+            </h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Upload a file or paste a screenshot/snippet (<kbd class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px]">Ctrl+V</kbd>) into any slot.</p>
+          </div>
+          <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-zinc-400 bg-zinc-950 border border-zinc-800 px-2.5 py-1 rounded-lg">
+            <span>Paste Target:</span>
+            <select id="pasteTargetSelect" class="bg-transparent text-emerald-400 font-semibold focus:outline-none cursor-pointer">
+              <option value="poster" class="bg-zinc-900">1. Poster</option>
+              <option value="logo" class="bg-zinc-900">2. Title Logo</option>
+              <option value="qr" class="bg-zinc-900">3. QR Code</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <!-- Upload Card 1: Poster Image -->
+          <div id="cardPoster" data-target="poster" tabindex="0" class="upload-slot-card bg-zinc-950/90 border border-emerald-500/50 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition focus:outline-none">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold text-white block">1. Poster Image</span>
+                <span class="text-[11px] text-zinc-400">Top key art</span>
+              </div>
+              <span id="badgePoster" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Sample</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1 text-center px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer transition">
+                Upload
+                <input type="file" id="inputPoster" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="pastePoster" title="Paste clipboard image as Poster" class="px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition cursor-pointer">
+                Paste
+              </button>
+              <button type="button" id="recropPoster" title="Re-crop current poster" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Card 2: Title Logo Image -->
+          <div id="cardLogo" data-target="logo" tabindex="0" class="upload-slot-card bg-zinc-950/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition focus:outline-none">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold text-white">2. Title Logo</span>
+                  <span class="text-[10px] text-zinc-500">(Optional)</span>
+                </div>
+                <span class="text-[11px] text-zinc-400">Overlay or poster-only</span>
+              </div>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none" title="Toggle Title Logo overlay">
+                <input type="checkbox" id="toggleLogo" checked class="sr-only peer" />
+                <div class="w-8 h-4.5 bg-zinc-800 peer-checked:bg-emerald-500 rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:w-3.5 after:h-3.5 after:rounded-full after:transition-all peer-checked:after:translate-x-3.5"></div>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1 text-center px-2 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer transition">
+                Upload
+                <input type="file" id="inputLogo" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="pasteLogo" title="Paste clipboard image as Title Logo" class="px-2 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition cursor-pointer">
+                Paste
+              </button>
+              <button type="button" id="recropLogo" title="Re-crop current logo" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" />
+                </svg>
+              </button>
+              <button type="button" id="clearLogo" title="Remove title logo" class="p-2 rounded-lg bg-zinc-900 hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-800/60 text-zinc-400 hover:text-rose-400 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Card 3: QR Code Image -->
+          <div id="cardQr" data-target="qr" tabindex="0" class="upload-slot-card bg-zinc-950/90 border border-zinc-800 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition focus:outline-none">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold text-white block">3. QR Code</span>
+                <span class="text-[11px] text-zinc-400">1:1 Square scan</span>
+              </div>
+              <span id="badgeQr" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Sample</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="flex-1 text-center px-2.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-white cursor-pointer transition">
+                Upload
+                <input type="file" id="inputQr" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" id="pasteQr" title="Paste clipboard image as QR Code" class="px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition cursor-pointer">
+                Paste
+              </button>
+              <button type="button" id="recropQr" title="Re-crop current QR" class="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fine-Tuning Sliders for Logo & Fade Overlay -->
+        <div class="mt-4 pt-4 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="logoScale" class="text-zinc-400 font-medium">Title Logo Scale</label>
+              <span id="logoScaleVal" class="text-zinc-300 font-mono">72%</span>
+            </div>
+            <input id="logoScale" type="range" min="30" max="115" value="72" class="w-full accent-emerald-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="logoOffsetY" class="text-zinc-400 font-medium">Logo Vertical Offset</label>
+              <span id="logoOffsetYVal" class="text-zinc-300 font-mono">0px</span>
+            </div>
+            <input id="logoOffsetY" type="range" min="-90" max="60" value="0" class="w-full accent-emerald-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="posterFade" class="text-zinc-400 font-medium">Gradient Fade Height</label>
+              <span id="posterFadeVal" class="text-zinc-300 font-mono">56%</span>
+            </div>
+            <input id="posterFade" type="range" min="20" max="85" value="56" class="w-full accent-emerald-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="logoFeather" class="text-zinc-400 font-medium">Title Edge Feather</label>
+              <span id="logoFeatherVal" class="text-zinc-300 font-mono">30%</span>
+            </div>
+            <input id="logoFeather" type="range" min="0" max="65" value="30" class="w-full accent-emerald-500 bg-zinc-800 h-1.5 rounded-lg cursor-pointer" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="logoBlendMode" class="text-zinc-400 font-medium">Title Background Removal</label>
+              <span class="text-[11px] text-zinc-500">Eliminates sharp edges around title</span>
+            </div>
+            <select id="logoBlendMode" class="w-full px-3 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-xs text-zinc-200 cursor-pointer transition">
+              <option value="auto-key" selected>Auto-Dissolve Dark Background + Soft Edge Feather</option>
+              <option value="screen">Screen Blend (Melts Black Boxes into Poster)</option>
+              <option value="normal">Transparent PNG Only + Soft Edge Feather</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Ticket Details & Typography -->
+      <section class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs font-bold">2</span>
+            Stub Details & Metadata
+          </h2>
+          <div class="flex items-center gap-2">
+            <label for="themeColor" class="text-xs text-zinc-400">Card Base:</label>
+            <input id="themeColor" type="color" value="#0d0d10" class="w-7 h-7 rounded-lg bg-transparent border border-zinc-700 cursor-pointer" title="Ticket Base Color" />
+            <label for="accentColor" class="text-xs text-zinc-400 ml-1">Accent:</label>
+            <input id="accentColor" type="color" value="#a3e635" class="w-7 h-7 rounded-lg bg-transparent border border-zinc-700 cursor-pointer" title="Subtle Accent Color" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Movie Title -->
+          <div class="sm:col-span-2">
+            <label for="fieldMovieTitle" class="block text-xs font-medium text-zinc-400 mb-1">Movie Title</label>
+            <input id="fieldMovieTitle" type="text" value="STARLIGHT ODYSSEY" maxlength="36"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm font-semibold tracking-wide text-white placeholder-zinc-600 transition" />
+          </div>
+
+          <!-- Theatre Name -->
+          <div>
+            <label for="fieldTheatre" class="block text-xs font-medium text-zinc-400 mb-1">Theatre Name</label>
+            <input id="fieldTheatre" type="text" value="GRAND CINEMA" maxlength="28"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white transition" />
+          </div>
+
+          <!-- Screen -->
+          <div>
+            <label for="fieldScreen" class="block text-xs font-medium text-zinc-400 mb-1">Screen</label>
+            <input id="fieldScreen" type="text" value="SCREEN 1 — LASER" maxlength="24"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white transition" />
+          </div>
+
+          <!-- Date -->
+          <div>
+            <label for="fieldDate" class="block text-xs font-medium text-zinc-400 mb-1">Date</label>
+            <input id="fieldDate" type="text" value="17/12/2026" maxlength="20"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white transition" />
+          </div>
+
+          <!-- Ticket Number (Displayed directly under QR code) -->
+          <div>
+            <label for="fieldTicketNumber" class="block text-xs font-medium text-zinc-400 mb-1">Ticket Number (Under QR)</label>
+            <input id="fieldTicketNumber" type="text" value="#TKT-20261217-89" maxlength="24"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm font-mono text-white transition" />
+          </div>
+
+          <!-- Seat -->
+          <div>
+            <label for="fieldSeat" class="block text-xs font-medium text-zinc-400 mb-1">Seat</label>
+            <input id="fieldSeat" type="text" value="F19" maxlength="16"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white transition" />
+          </div>
+
+          <!-- Time -->
+          <div>
+            <label for="fieldTime" class="block text-xs font-medium text-zinc-400 mb-1">Showtime</label>
+            <input id="fieldTime" type="text" value="6:30 am" maxlength="16"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-emerald-500 focus:outline-none text-sm text-white transition" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile / Bottom Download Callout -->
+      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs text-zinc-400">
+          <span class="text-zinc-200 font-semibold block">Print-Ready 4 × 6 Inch Export (1200 × 1800 px @ 300 DPI)</span>
+          Only for customizing your existing tickets as personal keepsakes — not to be misused for unauthorized entry or forgery.
+        </div>
+        <button id="btnDownloadBottom" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download Ticket (PNG)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Live Ticket Preview Stage (5 cols on desktop) -->
+    <div class="lg:col-span-5 lg:sticky lg:top-22 flex flex-col items-center">
+      <div class="w-full stage-grid border border-zinc-800/90 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden">
+        <div class="w-full flex items-center justify-between text-[11px] text-zinc-400 mb-4 px-1">
+          <span class="flex items-center gap-1.5 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            LIVE PREVIEW (4 × 6 INCH)
+          </span>
+          <span class="font-mono text-zinc-500">1200 × 1800 PX</span>
+        </div>
+
+        <!-- Responsive wrapper around the 4x6 portrait canvas -->
+        <div class="w-full max-w-[360px] drop-shadow-[0_25px_35px_rgba(0,0,0,0.85)] transition-transform duration-300">
+          <canvas id="ticketCanvas" class="w-full h-auto block rounded-lg"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Keepsake & Non-Affiliation Disclaimer Footer -->
+  <footer class="border-t border-zinc-900 bg-zinc-950/80 py-4 px-4 sm:px-6 text-center text-[11px] text-zinc-400">
+    <p class="max-w-3xl mx-auto">
+      <strong class="text-zinc-300 font-semibold">Disclaimer:</strong> This tool is strictly intended for customizing an existing, legitimately purchased ticket for personal keepsake, memorabilia, and display purposes only. It must not be misused to create counterfeit tickets, duplicate passes, or gain unauthorized entry. Not affiliated with any film studio or cinema chain. All processing happens locally in your browser.
+    </p>
+  </footer>
+
+  <!-- INTERACTIVE IMAGE CROPPER MODAL -->
+  <div id="cropModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 id="cropModalTitle" class="text-base font-bold text-white">Crop Image</h3>
+          <p id="cropModalSubtitle" class="text-xs text-zinc-400 mt-0.5">Drag to reposition, scroll or use buttons to zoom.</p>
+        </div>
+        <button id="btnCloseCrop" type="button" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cropper Workspace -->
+      <div class="p-4 bg-zinc-950 flex-1 overflow-hidden flex items-center justify-center min-h-[300px] sm:min-h-[380px] cropper-container-box">
+        <img id="cropImageTarget" src="" alt="Crop target" class="max-h-[55vh] block" />
+      </div>
+
+      <!-- Cropper Toolbar & Aspect Ratio Presets -->
+      <div class="px-5 py-3.5 bg-zinc-900 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="cropZoomIn" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" title="Zoom In">+ Zoom</button>
+          <button type="button" id="cropZoomOut" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" title="Zoom Out">− Zoom</button>
+          <button type="button" id="cropRotate" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" title="Rotate 90°">Rotate</button>
+          <button type="button" id="cropReset" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition cursor-pointer" title="Reset Crop">Reset</button>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btnCancelCrop" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" id="btnApplyCrop" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            Apply Crop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (No alert() calls) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="bg-zinc-900 border border-emerald-500/40 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastMessage">Ticket exported!</span>
+    </div>
+  </div>
+
+  <!-- STARTUP DISCLAIMER / WARNING POPUP MODAL -->
+  <div id="disclaimerModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Keepsake Usage Notice</h3>
+          <p class="text-xs text-zinc-400">Please read before customizing</p>
+        </div>
+      </div>
+
+      <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 text-xs text-zinc-300 leading-relaxed space-y-2">
+        <p>
+          This tool is strictly intended for <strong class="text-white font-semibold">customizing existing, legitimately purchased movie tickets</strong> into personal keepsakes and memorabilia prints.
+        </p>
+        <p class="text-zinc-400">
+          Do <strong class="text-amber-400 font-semibold">not</strong> misuse this generator to create counterfeit tickets, duplicate passes, or attempt unauthorized cinema entry. All image processing occurs locally on your device.
+        </p>
+      </div>
+
+      <button id="btnAcceptDisclaimer" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs sm:text-sm font-bold shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+        I Understand & Agree
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Premiere Collectible Movie Ticket Studio
+     * Pure client-side HTML5 Canvas compositor + Cropper.js integration.
+     * Exact 1200 x 1800 px (2:3 / 4 x 6 inch portrait) borderless format.
+     */
+    (function () {
+      const SCALE = 3;
+      const LOGICAL_W = 400;
+      const LOGICAL_H = 600;
+      const CANVAS_W = LOGICAL_W * SCALE; // 1200
+      const CANVAS_H = LOGICAL_H * SCALE; // 1800
+
+      const canvas = document.getElementById('ticketCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = CANVAS_W;
+      canvas.height = CANVAS_H;
+
+      // Application State
+      const state = {
+        posterImg: null,      // Cropped HTMLImageElement for top poster
+        posterRawSrc: null,   // Original uploaded dataURL so user can re-crop anytime
+        showLogo: true,       // Optional toggle for Title Logo overlay
+        logoImg: null,        // Cropped HTMLImageElement for title logo
+        logoRawSrc: null,
+        qrImg: null,          // Cropped HTMLImageElement for QR code
+        qrRawSrc: null,
+
+        logoScale: 0.72,      // Relative to ticket width
+        logoOffsetY: 0,       // Vertical offset in logical px
+        posterFade: 0.56,     // Bottom gradient fade fraction of poster height
+        logoFeather: 0.30,    // Radial/rectangular feathered edge vignette for title logo
+        logoBlendMode: 'auto-key', // 'auto-key' | 'screen' | 'normal'
+
+        themeColor: '#0d0d10',
+        accentColor: '#a3e635',
+
+        movieTitle: 'STARLIGHT ODYSSEY',
+        theatre: 'GRAND CINEMA',
+        screen: 'SCREEN 1 — LASER',
+        date: '17/12/2026',
+        ticketNumber: '#TKT-20261217-89',
+        seat: 'F19',
+        time: '6:30 am'
+      };
+
+      // Cropper modal state & DOM references
+      let cropperInstance = null;
+      let activeCropTarget = null;
+      const cropModal = document.getElementById('cropModal');
+      const cropModalTitle = document.getElementById('cropModalTitle');
+      const cropModalSubtitle = document.getElementById('cropModalSubtitle');
+      const cropImageTarget = document.getElementById('cropImageTarget');
+
+      /**
+       * Create a seamless version of the Title Logo on an offscreen canvas:
+       * 1. Optionally keys out dark/black rectangular backgrounds into smooth alpha transparency.
+       * 2. Applies smooth elliptical & edge feathering so the poster translates seamlessly into the title.
+       */
+      function createFeatheredLogoCanvas(img, featherAmount, blendMode) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+
+        octx.drawImage(img, 0, 0, w, h);
+
+        if (blendMode === 'auto-key') {
+          try {
+            const imgData = octx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const lowThresh = 18;
+            const highThresh = 78;
+            const range = highThresh - lowThresh;
+
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const a = data[i + 3];
+              if (a === 0) continue;
+
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const peak = Math.max(r, g, b);
+              const signal = lum * 0.65 + peak * 0.35;
+
+              if (signal <= lowThresh) {
+                data[i + 3] = 0;
+              } else if (signal < highThresh) {
+                const t = (signal - lowThresh) / range;
+                const smoothAlpha = t * t * (3 - 2 * t);
+                data[i + 3] = Math.round(a * smoothAlpha);
+              }
+            }
+            octx.putImageData(imgData, 0, 0);
+          } catch (err) {
+            // Fallback gracefully if canvas pixel read is restricted
+          }
+        }
+
+        if (featherAmount <= 0.005) {
+          return off;
+        }
+
+        octx.globalCompositeOperation = 'destination-in';
+
+        const edgeX = Math.max(2, w * featherAmount * 0.5);
+        const hGrad = octx.createLinearGradient(0, 0, w, 0);
+        hGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        hGrad.addColorStop(Math.min(0.48, edgeX / w), 'rgba(0,0,0,1)');
+        hGrad.addColorStop(Math.max(0.52, 1 - edgeX / w), 'rgba(0,0,0,1)');
+        hGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = hGrad;
+        octx.fillRect(0, 0, w, h);
+
+        const edgeY = Math.max(2, h * featherAmount * 0.6);
+        const vGrad = octx.createLinearGradient(0, 0, 0, h);
+        vGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        vGrad.addColorStop(Math.min(0.48, edgeY / h), 'rgba(0,0,0,1)');
+        vGrad.addColorStop(Math.max(0.52, 1 - edgeY / h), 'rgba(0,0,0,1)');
+        vGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = vGrad;
+        octx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.hypot(cx, cy);
+        const innerR = maxR * Math.max(0.3, 1 - featherAmount * 0.9);
+        const rGrad = octx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
+        rGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        rGrad.addColorStop(0.68, 'rgba(0,0,0,0.85)');
+        rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = rGrad;
+        octx.fillRect(0, 0, w, h);
+
+        octx.globalCompositeOperation = 'source-over';
+        return off;
+      }
+
+      /**
+       * MASTER RENDER FUNCTION: Draws the full-bleed 4x6 inch (1200x1800) portrait ticket
+       * with zero borders and no middle perforation cut.
+       */
+      function renderTicket() {
+        ctx.save();
+        ctx.scale(SCALE, SCALE);
+
+        // 1. Full-bleed dark base background (400 x 600 logical -> 1200 x 1800 px)
+        ctx.fillStyle = state.themeColor;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // 2. Top Poster Artwork bleeding edge-to-edge with smooth vertical fade
+        const transitionY = 365;
+        if (state.posterImg) {
+          drawImageCover(ctx, state.posterImg, 0, 0, LOGICAL_W, transitionY);
+        }
+
+        const fadeStartY = transitionY * (1 - state.posterFade);
+        const grad = ctx.createLinearGradient(0, fadeStartY, 0, transitionY);
+        grad.addColorStop(0, hexToRgba(state.themeColor, 0));
+        grad.addColorStop(0.22, hexToRgba(state.themeColor, 0.12));
+        grad.addColorStop(0.45, hexToRgba(state.themeColor, 0.36));
+        grad.addColorStop(0.68, hexToRgba(state.themeColor, 0.68));
+        grad.addColorStop(0.86, hexToRgba(state.themeColor, 0.92));
+        grad.addColorStop(1, hexToRgba(state.themeColor, 1));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, fadeStartY, LOGICAL_W, transitionY - fadeStartY + 4);
+
+        // Solid base fill below transition
+        ctx.fillStyle = state.themeColor;
+        ctx.fillRect(0, transitionY, LOGICAL_W, LOGICAL_H - transitionY);
+
+        // 3. Optional Title Logo Overlay smoothly blended across the poster fade
+        if (state.showLogo && state.logoImg) {
+          const maxLogoW = LOGICAL_W * state.logoScale;
+          const aspect = state.logoImg.height / state.logoImg.width;
+          const drawW = maxLogoW;
+          const drawH = Math.min(drawW * aspect, 118);
+          const finalW = drawH / aspect;
+          const logoX = (LOGICAL_W - finalW) / 2;
+          const logoCenterY = transitionY - 46 + state.logoOffsetY;
+          const logoY = logoCenterY - drawH / 2;
+
+          const processedLogo = createFeatheredLogoCanvas(
+            state.logoImg,
+            state.logoFeather,
+            state.logoBlendMode
+          );
+
+          ctx.save();
+          if (state.logoBlendMode === 'screen') {
+            ctx.globalCompositeOperation = 'screen';
+          } else {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowBlur = 18;
+            ctx.shadowOffsetY = 4;
+          }
+          ctx.drawImage(processedLogo, logoX, logoY, finalW, drawH);
+          ctx.restore();
+        }
+
+        // 4. Lower Details Section (No middle cut or border)
+        const padX = 28;
+        const contentW = LOGICAL_W - padX * 2; // 344
+        const rightEdge = LOGICAL_W - padX;
+
+        // Helper to draw bold text with generous letter spacing on Canvas
+        function drawSpacedText(text, x, y, spacingPx, maxWidth) {
+          if ('letterSpacing' in ctx) {
+            ctx.letterSpacing = `${spacingPx}px`;
+            ctx.fillText(text, x, y, maxWidth);
+            ctx.letterSpacing = '0px';
+          } else {
+            ctx.fillText(text, x, y, maxWidth);
+          }
+        }
+
+        // Movie Title (Wide bold geometric sans-serif with generous letter spacing)
+        const titleY = transitionY + 24;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 18.5px "Montserrat", "Space Grotesk", sans-serif';
+        ctx.textAlign = 'left';
+        drawSpacedText((state.movieTitle || 'MOVIE TITLE').toUpperCase(), padX, titleY, 2.2, contentW);
+
+        // Accent bar
+        ctx.fillStyle = state.accentColor;
+        ctx.fillRect(padX, titleY + 11, 42, 2.5);
+
+        // 5. Two-Column Metadata & QR Card
+        const metaTopY = titleY + 33;
+        const leftDetails = [
+          { label: 'THEATRE', value: state.theatre },
+          { label: 'SCREEN', value: state.screen },
+          { label: 'DATE', value: state.date }
+        ];
+
+        const leftColMaxW = 195;
+        let currentY = metaTopY;
+        leftDetails.forEach((item) => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+          ctx.font = '700 7.5px "Montserrat", "Inter", sans-serif';
+          ctx.textAlign = 'left';
+          drawSpacedText(item.label, padX, currentY, 1.8, leftColMaxW);
+
+          ctx.fillStyle = '#f4f4f5';
+          ctx.font = '700 12px "Montserrat", "Space Grotesk", sans-serif';
+          drawSpacedText(item.value || '—', padX, currentY + 16, 1.3, leftColMaxW);
+
+          currentY += 41;
+        });
+
+        // Right Column: White QR Code Card + Ticket Number underneath
+        const qrCardW = 112;
+        const qrCardH = 130;
+        const qrCardX = rightEdge - qrCardW;
+        const qrCardY = metaTopY - 4;
+
+        ctx.save();
+        roundRectPath(ctx, qrCardX, qrCardY, qrCardW, qrCardH, 10);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        if (state.qrImg) {
+          const qrPad = 9;
+          const qrDrawSize = qrCardW - qrPad * 2;
+          drawImageCover(ctx, state.qrImg, qrCardX + qrPad, qrCardY + qrPad, qrDrawSize, qrDrawSize);
+        }
+
+        ctx.fillStyle = '#18181b';
+        ctx.font = '700 7px "Space Mono", monospace';
+        ctx.textAlign = 'center';
+        drawSpacedText(
+          (state.ticketNumber || '#TKT-0000').toUpperCase(),
+          qrCardX + qrCardW / 2,
+          qrCardY + qrCardH - 8,
+          0.6,
+          qrCardW - 10
+        );
+        ctx.restore();
+
+        // 6. Bottom Row (SEAT & TIME)
+        const bottomRowY = LOGICAL_H - 36;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, bottomRowY - 14);
+        ctx.lineTo(rightEdge, bottomRowY - 14);
+        ctx.stroke();
+
+        // Seat (Left)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.font = '700 7.5px "Montserrat", "Inter", sans-serif';
+        drawSpacedText('SEAT', padX, bottomRowY, 1.8, contentW / 2 - 8);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px "Montserrat", "Space Grotesk", sans-serif';
+        drawSpacedText(state.seat || '—', padX, bottomRowY + 18, 1.5, contentW / 2 - 8);
+
+        // Showtime (Right)
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.font = '700 7.5px "Montserrat", "Inter", sans-serif';
+        drawSpacedText('TIME', rightEdge, bottomRowY, 1.8, contentW / 2 - 8);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px "Montserrat", "Space Grotesk", sans-serif';
+        drawSpacedText(state.time || '—', rightEdge, bottomRowY + 18, 1.4, contentW / 2 - 8);
+
+        ctx.restore();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean, 16);
+        const r = (bigint >> 16) & 255;
+        const g = (bigint >> 8) & 255;
+        const b = bigint & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawImageCover(ctx, img, x, y, w, h) {
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        if (!imgW || !imgH) return;
+
+        const scale = Math.max(w / imgW, h / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const offsetX = x + (w - drawW) / 2;
+        const offsetY = y + (h - drawH) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toastBox = document.getElementById('toastBox');
+        const toastMsg = document.getElementById('toastMessage');
+        if (!toastBox || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toastBox.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBox.classList.add('opacity-0', 'translate-y-2');
+        }, 2600);
+      }
+
+      function createSamplePosterDataURL() {
+        const c = document.createElement('canvas');
+        c.width = 800;
+        c.height = 730;
+        const g = c.getContext('2d');
+
+        const bgGrad = g.createLinearGradient(0, 0, 0, c.height);
+        bgGrad.addColorStop(0, '#071a12');
+        bgGrad.addColorStop(0.4, '#133d27');
+        bgGrad.addColorStop(0.75, '#091f15');
+        bgGrad.addColorStop(1, '#050807');
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, c.width, c.height);
+
+        const glow = g.createRadialGradient(c.width / 2, 190, 20, c.width / 2, 240, 340);
+        glow.addColorStop(0, 'rgba(190, 242, 100, 0.72)');
+        glow.addColorStop(0.45, 'rgba(101, 163, 13, 0.28)');
+        glow.addColorStop(1, 'rgba(5, 15, 10, 0)');
+        g.fillStyle = glow;
+        g.fillRect(0, 0, c.width, c.height);
+
+        g.fillStyle = 'rgba(4, 12, 8, 0.75)';
+        [80, 205, 335, 465, 595, 720].forEach((px) => {
+          g.fillRect(px - 14, 0, 28, 460);
+        });
+
+        for (let y = 90; y <= 380; y += 110) {
+          g.fillRect(0, y, c.width, 12);
+        }
+
+        for (let i = 0; i < 6; i++) {
+          const stepY = 410 + i * 24;
+          const stepW = 300 + i * 74;
+          const stepX = (c.width - stepW) / 2;
+          g.fillStyle = i % 2 === 0 ? '#080c0a' : '#0f1814';
+          g.fillRect(stepX, stepY, stepW, 24);
+          g.fillStyle = 'rgba(163, 230, 53, 0.16)';
+          g.fillRect(stepX, stepY, stepW, 2);
+        }
+
+        g.fillStyle = '#050706';
+        g.fillRect(c.width / 2 - 44, 280, 88, 135);
+        g.beginPath();
+        g.arc(c.width / 2, 298, 24, 0, Math.PI * 2);
+        g.fill();
+
+        return c.toDataURL('image/png');
+      }
+
+      function createSampleLogoDataURL() {
+        const c = document.createElement('canvas');
+        c.width = 760;
+        c.height = 240;
+        const g = c.getContext('2d');
+
+        g.fillStyle = '#10b981';
+        roundRectPath(g, 300, 26, 160, 24, 4);
+        g.fill();
+        g.fillStyle = '#09090b';
+        g.font = '800 11px "Inter", sans-serif';
+        g.textAlign = 'center';
+        g.fillText('SPECIAL SCREENING', 380, 42);
+
+        const metalGrad = g.createLinearGradient(0, 65, 0, 145);
+        metalGrad.addColorStop(0, '#ffffff');
+        metalGrad.addColorStop(0.5, '#d4d4d8');
+        metalGrad.addColorStop(0.52, '#71717a');
+        metalGrad.addColorStop(1, '#f4f4f5');
+
+        g.font = '900 72px "Orbitron", sans-serif';
+        g.fillStyle = metalGrad;
+        g.fillText('STARLIGHT', 380, 132);
+
+        g.font = '800 32px "Orbitron", sans-serif';
+        g.fillStyle = '#a3e635';
+        g.fillText('O D Y S S E Y', 380, 178);
+
+        return c.toDataURL('image/png');
+      }
+
+      function createSampleQrDataURL() {
+        const c = document.createElement('canvas');
+        c.width = 300;
+        c.height = 300;
+        const g = c.getContext('2d');
+
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, 300, 300);
+
+        const modules = 21;
+        const cell = 12;
+        const offset = (300 - modules * cell) / 2;
+        g.fillStyle = '#09090b';
+
+        function drawFinder(mx, my) {
+          g.fillRect(offset + mx * cell, offset + my * cell, 7 * cell, 7 * cell);
+          g.fillStyle = '#ffffff';
+          g.fillRect(offset + (mx + 1) * cell, offset + (my + 1) * cell, 5 * cell, 5 * cell);
+          g.fillStyle = '#09090b';
+          g.fillRect(offset + (mx + 2) * cell, offset + (my + 2) * cell, 3 * cell, 3 * cell);
+        }
+
+        drawFinder(0, 0);
+        drawFinder(14, 0);
+        drawFinder(0, 14);
+
+        let seed = 42;
+        for (let r = 0; r < modules; r++) {
+          for (let col = 0; col < modules; col++) {
+            const inTopLeft = r < 8 && col < 8;
+            const inTopRight = r < 8 && col > 12;
+            const inBottomLeft = r > 12 && col < 8;
+            if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+            seed = (seed * 16807) % 2147483647;
+            if (seed % 3 !== 0) {
+              g.fillRect(offset + col * cell, offset + r * cell, cell - 1, cell - 1);
+            }
+          }
+        }
+
+        return c.toDataURL('image/png');
+      }
+
+      /**
+       * Load procedural sample images and render initial ticket
+       */
+      function loadDefaultSamples() {
+        const posterUrl = createSamplePosterDataURL();
+        const logoUrl = createSampleLogoDataURL();
+        const qrUrl = createSampleQrDataURL();
+
+        state.posterRawSrc = posterUrl;
+        state.logoRawSrc = logoUrl;
+        state.qrRawSrc = qrUrl;
+        state.showLogo = true;
+
+        const toggleLogoEl = document.getElementById('toggleLogo');
+        if (toggleLogoEl) toggleLogoEl.checked = true;
+
+        ['badgePoster', 'badgeQr'].forEach((id) => {
+          const badge = document.getElementById(id);
+          if (badge) {
+            badge.textContent = 'Sample';
+            badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium';
+          }
+        });
+
+        renderTicket();
+
+        loadImage(posterUrl).then((img) => {
+          state.posterImg = img;
+          renderTicket();
+        });
+        loadImage(logoUrl).then((img) => {
+          state.logoImg = img;
+          renderTicket();
+        });
+        loadImage(qrUrl).then((img) => {
+          state.qrImg = img;
+          renderTicket();
+        });
+      }
+
+      /**
+       * Open Interactive Cropper Modal for a given target ('poster' | 'logo' | 'qr')
+       */
+      function openCropModal(target, imageSrc) {
+        activeCropTarget = target;
+
+        if (target === 'poster') {
+          cropModalTitle.textContent = 'Crop Poster Artwork';
+          cropModalSubtitle.textContent = 'Recommended 4:3.6 top poster proportion for seamless fade.';
+        } else if (target === 'logo') {
+          cropModalTitle.textContent = 'Crop Title Logo';
+          cropModalSubtitle.textContent = 'Freeform crop around your logo so it blends cleanly.';
+        } else if (target === 'qr') {
+          cropModalTitle.textContent = 'Crop QR Code';
+          cropModalSubtitle.textContent = 'Locked 1:1 square crop so your QR code scans reliably.';
+        }
+
+        if (cropperInstance) {
+          cropperInstance.destroy();
+          cropperInstance = null;
+        }
+
+        cropImageTarget.src = imageSrc;
+        cropModal.classList.remove('hidden');
+        cropModal.classList.add('flex');
+
+        let aspectRatio = NaN;
+        if (target === 'poster') aspectRatio = 400 / 360;
+        if (target === 'qr') aspectRatio = 1;
+
+        cropImageTarget.onload = () => {
+          if (typeof Cropper !== 'undefined') {
+            cropperInstance = new Cropper(cropImageTarget, {
+              aspectRatio: aspectRatio,
+              viewMode: 1,
+              dragMode: 'move',
+              autoCropArea: 0.92,
+              restore: false,
+              guides: true,
+              center: true,
+              highlight: false,
+              cropBoxMovable: true,
+              cropBoxResizable: true,
+              toggleDragModeOnDblclick: false,
+              background: true
+            });
+          }
+        };
+      }
+
+      function closeCropModal() {
+        cropModal.classList.add('hidden');
+        cropModal.classList.remove('flex');
+        if (cropperInstance) {
+          cropperInstance.destroy();
+          cropperInstance = null;
+        }
+      }
+
+      /**
+       * Handle File Input Selection -> Read as DataURL -> Launch Cropper
+       */
+      function handleFileUpload(inputEl, target) {
+        inputEl.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            const dataUrl = event.target.result;
+            if (target === 'poster') state.posterRawSrc = dataUrl;
+            if (target === 'logo') state.logoRawSrc = dataUrl;
+            if (target === 'qr') state.qrRawSrc = dataUrl;
+            openCropModal(target, dataUrl);
+          };
+          reader.readAsDataURL(file);
+          inputEl.value = '';
+        });
+      }
+
+      handleFileUpload(document.getElementById('inputPoster'), 'poster');
+      handleFileUpload(document.getElementById('inputLogo'), 'logo');
+      handleFileUpload(document.getElementById('inputQr'), 'qr');
+
+      // Active Paste Target Tracking (Clicking any card selects it for Ctrl+V)
+      let selectedPasteTarget = 'poster';
+      const pasteTargetSelect = document.getElementById('pasteTargetSelect');
+      const slotCards = document.querySelectorAll('.upload-slot-card');
+
+      function setActivePasteTarget(target) {
+        selectedPasteTarget = target;
+        if (pasteTargetSelect) pasteTargetSelect.value = target;
+        slotCards.forEach((card) => {
+          if (card.dataset.target === target) {
+            card.classList.remove('border-zinc-800');
+            card.classList.add('border-emerald-500/50');
+          } else {
+            card.classList.remove('border-emerald-500/50');
+            card.classList.add('border-zinc-800');
+          }
+        });
+      }
+
+      slotCards.forEach((card) => {
+        card.addEventListener('click', () => setActivePasteTarget(card.dataset.target));
+        card.addEventListener('focus', () => setActivePasteTarget(card.dataset.target));
+      });
+
+      if (pasteTargetSelect) {
+        pasteTargetSelect.addEventListener('change', (e) => {
+          setActivePasteTarget(e.target.value);
+        });
+      }
+
+      // Process an image Blob/File from clipboard and launch the cropper
+      function loadClipboardBlobIntoCropper(blob, target) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const dataUrl = event.target.result;
+          if (target === 'poster') state.posterRawSrc = dataUrl;
+          if (target === 'logo') state.logoRawSrc = dataUrl;
+          if (target === 'qr') state.qrRawSrc = dataUrl;
+          openCropModal(target, dataUrl);
+        };
+        reader.readAsDataURL(blob);
+      }
+
+      // Read image from Navigator Clipboard API (for explicit "Paste" buttons)
+      async function pasteFromClipboardToTarget(target) {
+        setActivePasteTarget(target);
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          showToast('Press Ctrl+V (or Cmd+V) to paste your screenshot snippet!');
+          return;
+        }
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            const imageType = item.types.find((t) => t.startsWith('image/'));
+            if (imageType) {
+              const blob = await item.getType(imageType);
+              loadClipboardBlobIntoCropper(blob, target);
+              return;
+            }
+          }
+          showToast('No image found in clipboard. Copy a snippet first!');
+        } catch (err) {
+          showToast('Press Ctrl+V (or Cmd+V) directly on the page to paste!');
+        }
+      }
+
+      document.getElementById('pastePoster').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pasteFromClipboardToTarget('poster');
+      });
+      document.getElementById('pasteLogo').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pasteFromClipboardToTarget('logo');
+      });
+      document.getElementById('pasteQr').addEventListener('click', (e) => {
+        e.stopPropagation();
+        pasteFromClipboardToTarget('qr');
+      });
+
+      // Global Ctrl+V / Cmd+V listener for pasting screenshot snippets anywhere
+      document.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              e.preventDefault();
+              loadClipboardBlobIntoCropper(blob, selectedPasteTarget);
+              return;
+            }
+          }
+        }
+      });
+
+      // Re-crop buttons for existing images
+      document.getElementById('recropPoster').addEventListener('click', () => {
+        if (state.posterRawSrc) openCropModal('poster', state.posterRawSrc);
+      });
+      document.getElementById('recropLogo').addEventListener('click', () => {
+        if (state.logoRawSrc) openCropModal('logo', state.logoRawSrc);
+      });
+      document.getElementById('recropQr').addEventListener('click', () => {
+        if (state.qrRawSrc) openCropModal('qr', state.qrRawSrc);
+      });
+
+      // Optional Title Logo toggle & clear button
+      document.getElementById('toggleLogo').addEventListener('change', (e) => {
+        state.showLogo = e.target.checked;
+        renderTicket();
+      });
+
+      document.getElementById('clearLogo').addEventListener('click', () => {
+        state.logoImg = null;
+        state.logoRawSrc = null;
+        state.showLogo = false;
+        document.getElementById('toggleLogo').checked = false;
+        renderTicket();
+        showToast('Title logo removed.');
+      });
+
+      // Cropper Modal Controls
+      document.getElementById('cropZoomIn').addEventListener('click', () => cropperInstance && cropperInstance.zoom(0.1));
+      document.getElementById('cropZoomOut').addEventListener('click', () => cropperInstance && cropperInstance.zoom(-0.1));
+      document.getElementById('cropRotate').addEventListener('click', () => cropperInstance && cropperInstance.rotate(90));
+      document.getElementById('cropReset').addEventListener('click', () => cropperInstance && cropperInstance.reset());
+      document.getElementById('btnCloseCrop').addEventListener('click', closeCropModal);
+      document.getElementById('btnCancelCrop').addEventListener('click', closeCropModal);
+
+      // Apply Cropped Canvas to Ticket State
+      document.getElementById('btnApplyCrop').addEventListener('click', async () => {
+        if (!activeCropTarget) return;
+
+        let croppedDataUrl = cropImageTarget.src;
+        if (cropperInstance) {
+          const croppedCanvas = cropperInstance.getCroppedCanvas({
+            maxWidth: 1800,
+            maxHeight: 2400,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high'
+          });
+          croppedDataUrl = croppedCanvas.toDataURL('image/png');
+        }
+
+        const img = await loadImage(croppedDataUrl);
+
+        if (activeCropTarget === 'poster') {
+          state.posterImg = img;
+          const badge = document.getElementById('badgePoster');
+          badge.textContent = 'Custom';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-medium';
+        } else if (activeCropTarget === 'logo') {
+          state.logoImg = img;
+          state.showLogo = true;
+          document.getElementById('toggleLogo').checked = true;
+        } else if (activeCropTarget === 'qr') {
+          state.qrImg = img;
+          const badge = document.getElementById('badgeQr');
+          badge.textContent = 'Custom';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-medium';
+        }
+
+        closeCropModal();
+        renderTicket();
+        showToast('Cropped image applied to ticket!');
+      });
+
+      /**
+       * Bind Live Form Inputs & Sliders
+       */
+      const textBindings = [
+        ['fieldMovieTitle', 'movieTitle'],
+        ['fieldTheatre', 'theatre'],
+        ['fieldScreen', 'screen'],
+        ['fieldDate', 'date'],
+        ['fieldTicketNumber', 'ticketNumber'],
+        ['fieldSeat', 'seat'],
+        ['fieldTime', 'time'],
+        ['themeColor', 'themeColor'],
+        ['accentColor', 'accentColor']
+      ];
+
+      textBindings.forEach(([elId, stateKey]) => {
+        const el = document.getElementById(elId);
+        if (el) {
+          el.addEventListener('input', (e) => {
+            state[stateKey] = e.target.value;
+            renderTicket();
+          });
+        }
+      });
+
+      // Sliders
+      document.getElementById('logoScale').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.logoScale = val / 100;
+        document.getElementById('logoScaleVal').textContent = `${val}%`;
+        renderTicket();
+      });
+
+      document.getElementById('logoOffsetY').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.logoOffsetY = val;
+        document.getElementById('logoOffsetYVal').textContent = `${val}px`;
+        renderTicket();
+      });
+
+      document.getElementById('posterFade').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.posterFade = val / 100;
+        document.getElementById('posterFadeVal').textContent = `${val}%`;
+        renderTicket();
+      });
+
+      document.getElementById('logoFeather').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.logoFeather = val / 100;
+        document.getElementById('logoFeatherVal').textContent = `${val}%`;
+        renderTicket();
+      });
+
+      document.getElementById('logoBlendMode').addEventListener('change', (e) => {
+        state.logoBlendMode = e.target.value;
+        renderTicket();
+      });
+
+      // Reset Demo Button
+      document.getElementById('btnResetSamples').addEventListener('click', () => {
+        loadDefaultSamples();
+        showToast('Demo artwork restored.');
+      });
+
+      /**
+       * Export & Download High-Resolution PNG Ticket (1200 x 1800 px)
+       */
+      function downloadTicketPNG() {
+        renderTicket();
+        const safeTitle = (state.movieTitle || 'movie-ticket')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+
+        const link = document.createElement('a');
+        link.download = `${safeTitle || 'collectible'}-4x6-ticket.png`;
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('High-res 4×6 PNG ticket (1200 × 1800) downloaded!');
+      }
+
+      document.getElementById('btnDownloadTop').addEventListener('click', downloadTicketPNG);
+      document.getElementById('btnDownloadBottom').addEventListener('click', downloadTicketPNG);
+
+      // Startup Disclaimer Modal Dismiss Handler (Shows on every page load)
+      const disclaimerModal = document.getElementById('disclaimerModal');
+      const btnAcceptDisclaimer = document.getElementById('btnAcceptDisclaimer');
+      if (disclaimerModal && btnAcceptDisclaimer) {
+        btnAcceptDisclaimer.addEventListener('click', () => {
+          disclaimerModal.classList.add('hidden');
+          disclaimerModal.classList.remove('flex');
+        });
+      }
+
+      // Initialize immediately and re-render once web fonts finish loading
+      loadDefaultSamples();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderTicket());
+      }
+    })();
+  </script>
+</body>
+</html>
